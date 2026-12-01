@@ -1,7 +1,45 @@
-import React from 'react';
-import { FaWhatsapp, FaLinkedin, FaGithub, FaEnvelope } from 'react-icons/fa';
+import React, { useEffect, useRef, useState } from 'react';
+import { FaWhatsapp, FaLinkedin, FaGithub, FaEnvelope, FaCheck } from 'react-icons/fa';
 
-const Contact = () => {
+const Contacts = () => {
+  const [copied, setCopied] = useState(false);
+  const copyTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyEmail = async (email) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(email);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = email;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'absolute';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+
+      setCopied(true);
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+      copyTimeoutRef.current = setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Fallback: se a API de clipboard falhar por permissão do navegador, não quebra o fluxo
+      setCopied(false);
+    }
+  };
+
   const contacts = [
     {
       id: 1,
@@ -34,7 +72,7 @@ const Contact = () => {
   ];
 
   return (
-    <section id="contatos" className="py-24 px-4 bg-transparent relative z-10">
+    <section id="contato" className="py-24 px-4 bg-transparent relative z-10">
       <div className="max-w-4xl mx-auto text-center">
         
         <h2 className="text-3xl md:text-4xl font-bold mb-8 text-text-primary">
@@ -48,45 +86,70 @@ const Contact = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {contacts.map((contact) => {
-            // Lógica: Se for Email, usamos 'div'. Se não, usamos 'a' (link).
             const isEmail = contact.name === "Email";
-            const Tag = isEmail ? 'div' : 'a';
+            const cardClasses =
+              "group bg-surface/80 backdrop-blur-sm border border-surface-hover p-6 rounded-xl flex items-center gap-6 transition-all duration-300 hover:border-brand hover:-translate-y-1 cursor-pointer w-full text-left";
+
+            if (isEmail) {
+              return (
+                <button
+                  key={contact.id}
+                  type="button"
+                  onClick={() => handleCopyEmail(contact.label)}
+                  aria-label={`Copiar e-mail ${contact.label}`}
+                  className={cardClasses}
+                >
+                  <div className="bg-background/50 p-4 rounded-full text-brand group-hover:bg-brand group-hover:text-white transition-colors shrink-0">
+                    {copied ? <FaCheck size={30} /> : contact.icon}
+                  </div>
+
+                  <div className="text-left overflow-hidden flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-xl font-bold text-text-primary group-hover:text-brand transition-colors">
+                        {contact.name}
+                      </h3>
+                      <span
+                        aria-live="polite"
+                        className={`text-xs font-semibold px-2.5 py-0.5 rounded-full transition-opacity ${
+                          copied
+                            ? 'bg-brand/20 text-brand border border-brand/40 opacity-100'
+                            : 'text-text-secondary opacity-75 group-hover:opacity-100'
+                        }`}
+                      >
+                        {copied ? 'Copiado!' : 'Clique para copiar'}
+                      </span>
+                    </div>
+
+                    <p className="text-sm text-gray-200 break-all select-text font-mono">
+                      {contact.label}
+                    </p>
+                  </div>
+                </button>
+              );
+            }
 
             return (
-              <Tag 
+              <a
                 key={contact.id}
-                // Se NÃO for email, coloca o href. Se for, não coloca nada.
-                {...(!isEmail && { 
-                    href: contact.link, 
-                    target: "_blank", 
-                    rel: "noopener noreferrer" 
-                })}
-                
-                className={`
-                  group bg-surface/80 backdrop-blur-sm border border-surface-hover p-6 rounded-xl flex items-center gap-6 
-                  transition-all duration-300
-                  ${!isEmail ? 'hover:border-brand hover:-translate-y-1 cursor-pointer' : 'border-surface-hover'} 
-                `}
+                href={contact.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cardClasses}
               >
-                <div className="bg-background/50 p-4 rounded-full text-brand group-hover:bg-brand group-hover:text-white transition-colors">
+                <div className="bg-background/50 p-4 rounded-full text-brand group-hover:bg-brand group-hover:text-white transition-colors shrink-0">
                   {contact.icon}
                 </div>
-                
+
                 <div className="text-left overflow-hidden">
                   <h3 className="text-xl font-bold text-text-primary group-hover:text-brand transition-colors">
                     {contact.name}
                   </h3>
-                  
-                  {/* Aqui está o segredo:
-                     1. break-all: Se o email for muito grande, ele quebra a linha para não estourar o card.
-                     2. select-text: Garante que o usuário consiga passar o mouse e selecionar.
-                     3. cursor-text: Mostra o ícone de texto ao passar o mouse.
-                  */}
-                  <p className={`text-sm text-gray-200 break-all ${isEmail ? 'select-text cursor-text font-mono' : ''}`}>
+
+                  <p className="text-sm text-gray-200 break-all">
                     {contact.label}
                   </p>
                 </div>
-              </Tag>
+              </a>
             );
           })}
         </div>
@@ -95,4 +158,4 @@ const Contact = () => {
   );
 };
 
-export default Contact;
+export default Contacts;

@@ -1,12 +1,105 @@
 import React, { useEffect, useRef } from 'react';
 
+class Particle {
+  constructor(x, y, isCenter = false) {
+    this.x = x;
+    this.y = y;
+
+    if (isCenter) {
+      this.vx = 0;
+      this.vy = 0;
+    } else {
+      const angle = Math.random() * Math.PI * 2;
+      // AJUSTE 2: VIOLÊNCIA AUMENTADA (Força triplicada)
+      // Elas vão cruzar a tela muito rápido no início
+      const force = Math.random() * 60 + 30;
+      this.vx = Math.cos(angle) * force;
+      this.vy = Math.sin(angle) * force;
+    }
+
+    this.size = Math.random() * 3 + 1;
+    // AJUSTE 3: Atrito um pouco maior para desacelerar a violência inicial suavemente
+    this.friction = 0.92;
+    this.angle = Math.random() * Math.PI * 2;
+  }
+
+  update(canvas, mouse, isExploded) {
+    this.x += this.vx;
+    this.y += this.vy;
+
+    if (Math.abs(this.vx) > 0.2) this.vx *= this.friction;
+    if (Math.abs(this.vy) > 0.2) this.vy *= this.friction;
+
+    if (Math.abs(this.vx) <= 0.5) {
+      this.x += Math.cos(this.angle) * 0.3;
+      this.y += Math.sin(this.angle) * 0.3;
+      this.angle += 0.01;
+    }
+
+    const dx = mouse.x - this.x;
+    const dy = mouse.y - this.y;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+    const interactionRadius = 250;
+
+    if (distance < interactionRadius && !isExploded) {
+      this.x += dx * 0.04;
+      this.y += dy * 0.04;
+      return true;
+    }
+
+    if (this.x < 0) this.x = canvas.width;
+    if (this.x > canvas.width) this.x = 0;
+    if (this.y < 0) this.y = canvas.height;
+    if (this.y > canvas.height) this.y = 0;
+
+    return false;
+  }
+
+  repelFrom(targetX, targetY) {
+    const dx = this.x - targetX;
+    const dy = this.y - targetY;
+    const distance = Math.sqrt(dx * dx + dy * dy);
+
+    if (distance < 350) {
+      const angle = Math.atan2(dy, dx);
+      const force = 15 + Math.random() * 15;
+      this.vx = Math.cos(angle) * force;
+      this.vy = Math.sin(angle) * force;
+    }
+  }
+
+  draw(ctx, isActive, baseColor, activeColor) {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+
+    if (isActive) {
+      ctx.fillStyle = activeColor;
+      ctx.shadowBlur = 25;
+      ctx.shadowColor = activeColor;
+    } else {
+      ctx.fillStyle = baseColor;
+      ctx.shadowBlur = 0;
+      ctx.shadowColor = 'transparent';
+    }
+
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+}
+
 const ParticleNetwork = ({ onLoadComplete }) => {
   const canvasRef = useRef(null);
   
   const mouseRef = useRef({ x: -1000, y: -1000 });
-  const timeRef = useRef({ lastMove: Date.now(), exploded: false });
+  const timeRef = useRef({ lastMove: 0, exploded: false });
+  const onLoadCompleteRef = useRef(onLoadComplete);
 
   useEffect(() => {
+    onLoadCompleteRef.current = onLoadComplete;
+  }, [onLoadComplete]);
+
+  useEffect(() => {
+    timeRef.current.lastMove = Date.now();
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     
@@ -32,93 +125,6 @@ const ParticleNetwork = ({ onLoadComplete }) => {
     };
     window.addEventListener('mousemove', handleMouseMove);
 
-    class Particle {
-      constructor(x, y, isCenter = false) {
-        this.x = x;
-        this.y = y;
-        
-        if (isCenter) {
-          this.vx = 0;
-          this.vy = 0;
-        } else {
-          const angle = Math.random() * Math.PI * 2;
-          // AJUSTE 2: VIOLÊNCIA AUMENTADA (Força triplicada)
-          // Elas vão cruzar a tela muito rápido no início
-          const force = Math.random() * 60 + 30; 
-          this.vx = Math.cos(angle) * force;
-          this.vy = Math.sin(angle) * force;
-        }
-
-        this.size = Math.random() * 3 + 1;
-        // AJUSTE 3: Atrito um pouco maior para desacelerar a violência inicial suavemente
-        this.friction = 0.92; 
-        this.angle = Math.random() * Math.PI * 2; 
-      }
-
-      update() {
-        this.x += this.vx;
-        this.y += this.vy;
-        
-        if (Math.abs(this.vx) > 0.2) this.vx *= this.friction;
-        if (Math.abs(this.vy) > 0.2) this.vy *= this.friction;
-
-        if (Math.abs(this.vx) <= 0.5) {
-            this.x += Math.cos(this.angle) * 0.3;
-            this.y += Math.sin(this.angle) * 0.3;
-            this.angle += 0.01; 
-        }
-
-        const dx = mouseRef.current.x - this.x;
-        const dy = mouseRef.current.y - this.y;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-        const interactionRadius = 250;
-
-        if (distance < interactionRadius && !timeRef.current.exploded) {
-            this.x += dx * 0.04; 
-            this.y += dy * 0.04;
-            return true; 
-        }
-
-        if (this.x < 0) this.x = canvas.width;
-        if (this.x > canvas.width) this.x = 0;
-        if (this.y < 0) this.y = canvas.height;
-        if (this.y > canvas.height) this.y = 0;
-
-        return false;
-      }
-
-      repelFrom(targetX, targetY) {
-        const dx = this.x - targetX;
-        const dy = this.y - targetY;
-        const distance = Math.sqrt(dx * dx + dy * dy);
-
-        if (distance < 350) {
-            const angle = Math.atan2(dy, dx);
-            const force = 15 + Math.random() * 15;
-            this.vx = Math.cos(angle) * force;
-            this.vy = Math.sin(angle) * force;
-        }
-      }
-
-      draw(isActive) {
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        
-        if (isActive) {
-          ctx.fillStyle = activeColor;
-          ctx.shadowBlur = 25;
-          ctx.shadowColor = activeColor;
-        } else {
-          ctx.fillStyle = baseColor;
-          ctx.shadowBlur = 0;
-          ctx.shadowColor = 'transparent';
-        }
-        
-        ctx.fill();
-        ctx.shadowBlur = 0;
-      }
-    }
-
     const centerX = canvas.width / 2;
     const centerY = canvas.height / 2;
     
@@ -129,7 +135,7 @@ const ParticleNetwork = ({ onLoadComplete }) => {
         particles.push(new Particle(centerX, centerY));
       }
       setTimeout(() => {
-        onLoadComplete(); 
+        onLoadCompleteRef.current?.(); 
       }, 300); // Tempo de fade-in do site um pouco mais rápido
     };
 
@@ -206,9 +212,9 @@ const ParticleNetwork = ({ onLoadComplete }) => {
         }
 
         particles.forEach((p) => {
-          const isInteracting = p.update();
+          const isInteracting = p.update(canvas, mouseRef.current, timeRef.current.exploded);
           const isExplodingNow = timeRef.current.exploded && (Math.abs(p.vx) > 5);
-          p.draw(isInteracting || isExplodingNow);
+          p.draw(ctx, isInteracting || isExplodingNow, baseColor, activeColor);
         });
       }
 

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import Projects from './components/Projects';
-import Contact from './components/Contacts';
+import Contacts from './components/Contacts';
 import Footer from './components/Footer';
 import ParticleNetwork from './components/ParticleNetwork';
 import './index.css';
@@ -25,7 +25,7 @@ function App() {
         <main>
           <Hero />
           <Projects />
-          <Contact />
+          <Contacts />
         </main>
 
         <Footer />

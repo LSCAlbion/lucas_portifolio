@@ -9,7 +9,7 @@ const Footer = () => {
           Todos os direitos reservados.
         </p>
         
-        <p className="text-sm text-gray-500 flex justify-center items-center gap-2">
+        <p className="text-sm text-text-secondary flex justify-center items-center gap-2">
           Desenvolvido com 
           <span className="text-brand font-bold">React</span> 
           e muita 

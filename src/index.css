@@ -22,7 +22,7 @@
   --color-text-secondary: #e4e4e7; /* Cinza médio (Zinc-400) */
   
   /* Gradiente especial Rubro-Negro para textos grandes */
-  --image-gradient-brand: linear-gradient(to right, #DC2626, #ffffff);
+  --background-image-gradient-brand: linear-gradient(to right, #DC2626, #ffffff);
 }
 
 /* Aplicando o padrão globalmente */

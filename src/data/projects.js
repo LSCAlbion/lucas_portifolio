@@ -12,7 +12,7 @@ export const projects = [
     id: 2,
     title: "MyGameList",
     description: "Projeto desenvolvido em conjunto com meu parceiro Felipe, uma plataforma para gamers focada no gerenciamento de backlog e catálogo de jogos. O sistema permite que usuários rastreiem o progresso de seus jogos (jogando, completado, etc.), vinculem plataformas e gerenciem horas de jogo.",
-    techs: ["Node.js", "React", "Express", "PostgreeSQL", "Prisma ORM", "Docker"],
+    techs: ["Node.js", "React", "Express", "PostgreSQL", "Prisma ORM", "Docker"],
     linkRepo: "https://github.com/fdasilvapa/MyGameList", // Lembre de criar esse repo no seu GitHub!
     linkDemo: "#"
   }
