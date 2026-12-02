@@ -10,7 +10,7 @@ const Projects = () => {
             Projetos Selecionados
           </h2>
           <p className="text-text-secondary max-w-xl">
-            Uma coleção de aplicações que desenvolvi, variando de sistemas de gestão complexos a interfaces web modernas.
+            Uma seleção de projetos que desenvolvi, abrangendo plataformas web fullstack, serviços backend com APIs REST e interfaces interativas.
           </p>
         </div>
         
@@ -25,7 +25,6 @@ const Projects = () => {
                     <h3 className="text-xl font-bold text-text-primary group-hover:text-brand transition-colors">
                         {project.title}
                     </h3>
-                    {/* Ícone de seta opcional ou link visual */}
                 </div>
                 
                 <p className="text-text-secondary mb-6 text-sm leading-relaxed flex-grow">
@@ -42,14 +41,29 @@ const Projects = () => {
                 </div>
 
                 {/* Footer do Card */}
-                <a 
-                  href={project.linkRepo} 
-                  target="_blank" 
-                  className="inline-flex items-center text-brand font-semibold text-sm hover:text-brand-hover transition-colors"
-                >
-                  Ver Código Fonte
-                  <svg className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-                </a>
+                <div className="mt-auto flex items-center gap-4">
+                  {project.linkRepo && project.linkRepo !== '#' && (
+                    <a
+                      href={project.linkRepo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center text-brand font-semibold text-sm hover:text-brand-hover transition-colors"
+                    >
+                      Ver Código Fonte
+                      <svg className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                    </a>
+                  )}
+                  {project.linkDemo && project.linkDemo !== '#' && (
+                    <a
+                      href={project.linkDemo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center text-text-secondary font-semibold text-sm hover:text-text-primary transition-colors"
+                    >
+                      Ver Demo
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           ))}
